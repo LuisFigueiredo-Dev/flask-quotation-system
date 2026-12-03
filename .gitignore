@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Banco de dados SQLite (mantém apenas o .gitkeep)
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Variáveis de ambiente e sistema
+.env
+.DS_Store
+Thumbs.db

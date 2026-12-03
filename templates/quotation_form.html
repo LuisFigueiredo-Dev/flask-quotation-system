@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic %}
+{% block title %}{{ 'Editar orçamento' if quotation_id else 'Novo orçamento' }}{% endblock %}
+{% block page %}form{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Editar orçamento' if quotation_id else 'Novo orçamento' }}</h1>
+    <p class="muted">Campos com * são obrigatórios</p></div>
+  <a class="btn btn-outline" href="{{ url_for('quotations.page_list') }}">{{ ic('back') }} Voltar</a>
+</div>
+
+<div class="alert alert-error" id="formErrors" hidden></div>
+
+<form id="quotationForm" data-id="{{ quotation_id or '' }}" data-today="{{ today }}" data-validity="{{ validity }}" novalidate>
+
+  <section class="panel">
+    <h2>Identificação</h2>
+    <div class="grid g4">
+      <label>Número do orçamento<input type="text" id="quotation_number" readonly placeholder="Gerado automaticamente"></label>
+      <label>Data de emissão *<input type="date" id="issue_date" required></label>
+      <label>Data de validade *<input type="date" id="expiration_date" required></label>
+      <label>Status
+        <select id="status">{% for code, label in statuses.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Dados do cliente</h2>
+    <p class="hint">Digite o nome para reaproveitar um cliente já cadastrado.</p>
+    <div class="grid g3">
+      <label class="span2">Nome / Razão social *<input type="text" id="c_name" list="customerList" autocomplete="off" maxlength="200" required></label>
+      <label>CPF / CNPJ<input type="text" id="c_document" inputmode="numeric" maxlength="18"></label>
+      <label>Nome do contato<input type="text" id="c_contact" maxlength="200"></label>
+      <label>Telefone<input type="text" id="c_phone" inputmode="tel" maxlength="15"></label>
+      <label>E-mail<input type="email" id="c_email" maxlength="200"></label>
+      <label class="span2">Endereço<input type="text" id="c_address" maxlength="300"></label>
+      <label>Cidade<input type="text" id="c_city" maxlength="200"></label>
+      <label>Estado
+        <select id="c_state"><option value="">—</option>
+          {% for uf in "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split() %}<option>{{ uf }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <datalist id="customerList"></datalist>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Itens do orçamento</h2>
+      <button type="button" class="btn btn-outline" id="addItem">{{ ic('plus') }} Adicionar item</button></div>
+    <div class="table-wrap">
+      <table class="table items responsive" id="itemsTable">
+        <thead><tr><th>Código</th><th>Descrição *</th><th>Qtd. *</th><th>Un.</th><th>Valor unit. *</th><th>Desconto</th><th class="num">Total</th><th></th></tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+    <datalist id="unitList"><option value="un"><option value="m"><option value="m²"><option value="m³"><option value="kg"><option value="l"><option value="h"><option value="cx"><option value="pç"><option value="serv"></datalist>
+    <p class="hint">Valores em R$ (ex.: 1.234,56). O desconto do item é em R$.</p>
+  </section>
+
+  <section class="panel totals-panel">
+    <h2>Totais</h2>
+    <div class="totals">
+      <div class="t-row"><span>Subtotal</span><strong id="t_subtotal">R$ 0,00</strong></div>
+      <div class="t-row"><span>Desconto geral
+          <select id="discount_type"><option value="value">R$</option><option value="percent">%</option></select>
+          <input type="text" id="discount_value" inputmode="decimal" value="0" aria-label="Desconto geral"></span>
+        <strong id="t_discount">− R$ 0,00</strong></div>
+      <div class="t-row t-total"><span>Valor total</span><strong id="t_total">R$ 0,00</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Condições comerciais</h2>
+    <div class="grid g2">
+      <label>Condições de pagamento<input type="text" id="payment_terms" maxlength="300"></label>
+      <label>Prazo de entrega<input type="text" id="delivery_time" maxlength="300"></label>
+      <label>Prazo de execução<input type="text" id="execution_time" maxlength="300"></label>
+      <label>Garantia<input type="text" id="warranty" maxlength="300"></label>
+      <label class="span-all">Observações gerais<textarea id="notes" rows="4" maxlength="3000"></textarea></label>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn btn-outline" href="{{ url_for('quotations.page_list') }}">Cancelar</a>
+    <button type="submit" class="btn btn-primary" data-after="list">{{ ic('save') }} Salvar</button>
+    <button type="submit" class="btn btn-accent" data-after="view">{{ ic('eye') }} Salvar e visualizar</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/quotation.js') }}"></script>{% endblock %}

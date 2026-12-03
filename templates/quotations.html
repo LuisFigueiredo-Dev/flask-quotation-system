@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic %}
+{% block title %}Consulta de orçamentos{% endblock %}
+{% block page %}list{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Consulta de orçamentos</h1><p class="muted">Pesquise, edite, visualize e imprima</p></div>
+  <a class="btn btn-primary" href="{{ url_for('quotations.page_new') }}">{{ ic('plus') }} Novo orçamento</a>
+</div>
+
+<form class="panel filters" id="filters" autocomplete="off">
+  <label>Número<input type="text" name="number" placeholder="Ex.: 000012"></label>
+  <label>Cliente<input type="text" name="customer" placeholder="Nome do cliente"></label>
+  <label>Status
+    <select name="status"><option value="">Todos</option>
+      {% for code, label in statuses.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+    </select></label>
+  <label>Emissão de<input type="date" name="date_from"></label>
+  <label>Emissão até<input type="date" name="date_to"></label>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">{{ ic('search') }} Pesquisar</button>
+    <button class="btn btn-outline" type="button" id="clearFilters">{{ ic('reset') }} Limpar</button>
+  </div>
+</form>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table class="table responsive">
+      <thead><tr><th>Número</th><th>Data</th><th>Cliente</th><th class="num">Valor total</th><th>Status</th><th class="actions">Ações</th></tr></thead>
+      <tbody id="listBody"><tr><td colspan="6" class="muted center">Carregando…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="pager" id="pager"></div>
+</section>
+{% endblock %}

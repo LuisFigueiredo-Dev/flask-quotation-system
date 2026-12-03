@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orçamento {{ q.quotation_number }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body>
+{% include "_icons.html" %}
+<div class="toolbar no-print">
+  <a class="tb-btn" href="{{ url_for('quotations.page_list') }}">← Voltar</a>
+  <a class="tb-btn" href="{{ url_for('quotations.page_edit', quotation_id=q.id) }}">Editar</a>
+  <button type="button" class="tb-btn tb-primary" onclick="window.print()">
+    <svg class="ic"><use href="#i-printer"/></svg> Imprimir / Salvar como PDF</button>
+  <span class="tb-hint">No diálogo de impressão, desmarque “Cabeçalhos e rodapés” (em Mais configurações). Para PDF, escolha “Salvar como PDF”.</span>
+</div>
+
+<article class="sheet">
+  <header class="doc-head">
+    <div class="company">
+      <img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="" onerror="this.style.display='none'">
+      <div>
+        <h1>{{ company.name }}</h1>
+        <p>CNPJ: {{ company.document }}</p>
+        <p>{{ company.address }}</p>
+        <p>{{ company.phone }} · {{ company.email }}</p>
+      </div>
+    </div>
+    <div class="doc-meta">
+      <div class="doc-title">ORÇAMENTO</div>
+      <div class="doc-number">Nº {{ q.quotation_number }}</div>
+      {% if q.revision %}<div class="doc-rev">Revisão {{ q.revision }}</div>{% endif %}
+      <table>
+        <tr><td>Emissão</td><td>{{ q.issue_date|datebr }}</td></tr>
+        <tr><td>Validade</td><td>{{ q.expiration_date|datebr }}</td></tr>
+        <tr><td>Situação</td><td>{% if q.superseded_by %}Substituído pelo nº {{ q.superseded_by_number }}{% else %}{{ q.status_label }}{% endif %}</td></tr>
+      </table>
+    </div>
+  </header>
+
+  <section class="block">
+    <h2>Dados do cliente</h2>
+    <div class="client">
+      <div class="wide"><span>Cliente</span>{{ q.customer.name }}</div>
+      <div><span>CPF / CNPJ</span>{{ q.customer.document or '—' }}</div>
+      <div><span>Contato</span>{{ q.customer.contact or '—' }}</div>
+      <div><span>Telefone</span>{{ q.customer.phone or '—' }}</div>
+      <div><span>E-mail</span>{{ q.customer.email or '—' }}</div>
+      <div class="wide"><span>Endereço</span>{{ q.customer.address or '—' }}</div>
+      <div><span>Cidade / UF</span>{{ q.customer.city or '—' }}{% if q.customer.state %} / {{ q.customer.state }}{% endif %}</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Produtos e serviços</h2>
+    <table class="items-table">
+      <thead><tr><th>#</th><th>Cód.</th><th class="left">Descrição</th><th>Qtd.</th><th>Un.</th><th>Valor unit.</th><th>Desc.</th><th>Total</th></tr></thead>
+      <tbody>
+      {% for i in q['items'] %}
+        <tr><td>{{ loop.index }}</td><td>{{ i.code }}</td><td class="left">{{ i.description }}</td>
+            <td>{{ i.quantity|qty }}</td><td>{{ i.unit }}</td>
+            <td class="r">{{ i.unit_price|brl }}</td><td class="r">{{ i.discount|brl }}</td><td class="r">{{ i.total|brl }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="summary">
+    <table class="totals-table">
+      <tr><td>Subtotal</td><td class="r">R$ {{ q.subtotal|brl }}</td></tr>
+      <tr><td>Desconto geral{% if q.discount_type == 'percent' %} ({{ q.discount_value|brl }}%){% endif %}</td><td class="r">− R$ {{ q.discount|brl }}</td></tr>
+      <tr class="grand"><td>VALOR TOTAL</td><td class="r">R$ {{ q.total|brl }}</td></tr>
+    </table>
+  </section>
+
+  <section class="block">
+    <h2>Condições comerciais</h2>
+    <div class="conditions">
+      <div><span>Condições de pagamento</span>{{ q.payment_terms or '—' }}</div>
+      <div><span>Prazo de entrega</span>{{ q.delivery_time or '—' }}</div>
+      <div><span>Prazo de execução</span>{{ q.execution_time or '—' }}</div>
+      <div><span>Garantia</span>{{ q.warranty or '—' }}</div>
+    </div>
+    {% if q.notes %}<div class="notes"><span>Observações</span><p>{{ q.notes }}</p></div>{% endif %}
+  </section>
+
+  <section class="signatures">
+    <div><div class="line"></div>{{ company.name }}</div>
+    <div><div class="line"></div>De acordo — {{ q.customer.name }}<br><small>Data: ____/____/________</small></div>
+  </section>
+  <footer class="doc-foot">Orçamento nº {{ q.quotation_number }} · válido até {{ q.expiration_date|datebr }}</footer>
+</article>
+
+{% if auto %}<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });</script>{% endif %}
+</body>
+</html>

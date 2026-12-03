@@ -1,0 +1,47 @@
+{% from "_macros.html" import ic %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Orçamentos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{% block page %}{% endblock %}">
+{% include "_icons.html" %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" onerror="this.style.display='none'">
+      <div><strong>Orçamentos</strong><small>Gestão comercial</small></div>
+    </div>
+    <nav>
+      <a href="{{ url_for('dashboard.page') }}" class="{{ 'active' if request.path == '/' }}">{{ ic('grid') }}<span>Dashboard</span></a>
+      <a href="{{ url_for('quotations.page_list') }}" class="{{ 'active' if request.path == '/orcamentos' }}">{{ ic('file') }}<span>Consulta de orçamentos</span></a>
+      <a href="{{ url_for('quotations.page_new') }}" class="{{ 'active' if request.path == '/orcamentos/novo' }}">{{ ic('plus') }}<span>Novo orçamento</span></a>
+    </nav>
+    <div class="sidebar-foot">Dados salvos localmente (SQLite)</div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menu">{{ ic('menu') }}</button>
+      <div class="topbar-title">Sistema Web de Orçamentos</div>
+      <span class="pill">{{ company.name }}</span>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="confirmDlg">
+  <h3 id="confirmTitle">Confirmar</h3>
+  <p id="confirmMsg"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn btn-outline" id="confirmNo">Cancelar</button>
+    <button type="button" class="btn btn-danger" id="confirmYes">Confirmar</button>
+  </div>
+</dialog>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

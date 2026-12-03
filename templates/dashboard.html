@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ic %}
+{% block title %}Dashboard{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Dashboard</h1><p class="muted">Visão geral dos orçamentos</p></div>
+  <a class="btn btn-primary" href="{{ url_for('quotations.page_new') }}">{{ ic('plus') }} Novo orçamento</a>
+</div>
+
+<p class="hint">Orçamentos substituídos por uma revisão não entram nas contagens e nos valores abaixo.</p>
+<section class="cards">
+  <div class="card"><span class="card-label">Total de orçamentos</span><strong id="kpi-total">–</strong><small id="kpi-total-sub">&nbsp;</small></div>
+  <div class="card card-open"><span class="card-label">Em aberto</span><strong id="kpi-aberto">–</strong><small id="kpi-aberto-sub">&nbsp;</small></div>
+  <div class="card card-ok"><span class="card-label">Aprovados</span><strong id="kpi-aprovado">–</strong><small id="kpi-aprovado-sub">&nbsp;</small></div>
+  <div class="card card-bad"><span class="card-label">Rejeitados</span><strong id="kpi-rejeitado">–</strong><small id="kpi-rejeitado-sub">&nbsp;</small></div>
+  <div class="card card-total"><span class="card-label">Valor total</span><strong id="kpi-amount">–</strong><small>soma de todos os orçamentos</small></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Últimos orçamentos cadastrados</h2>
+    <a class="link" href="{{ url_for('quotations.page_list') }}">Ver todos</a></div>
+  <div class="table-wrap">
+    <table class="table responsive">
+      <thead><tr><th>Número</th><th>Data</th><th>Cliente</th><th class="num">Valor total</th><th>Status</th><th class="actions">Ações</th></tr></thead>
+      <tbody id="recentBody"><tr><td colspan="6" class="muted center">Carregando…</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

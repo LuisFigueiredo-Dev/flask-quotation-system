@@ -5,6 +5,7 @@
 ![SQLite](https://shields.io)
 ![Windows](https://shields.io)
 
+
 Sistema web local para geração, controle e versionamento de orçamentos comerciais, desenvolvido com **Flask**, **SQLite** e **HTML/CSS/JavaScript**.
 
 ---

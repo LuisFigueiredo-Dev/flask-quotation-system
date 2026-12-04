@@ -1,10 +1,6 @@
 # 📋 Sistema Web de Orçamentos
 
-![Python](https://shields.io)
-![Flask](https://shields.io)
-![SQLite](https://shields.io)
-![Windows](https://shields.io)
-
+Tecnologias: Python 3.10+ • Flask • SQLite • HTML5 • CSS3 • JavaScript • Windows 11
 
 Sistema web local para geração, controle e versionamento de orçamentos comerciais, desenvolvido com **Flask**, **SQLite** e **HTML/CSS/JavaScript**.
 
